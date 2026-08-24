@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>№1 зертханалық жұмыс — Теңүдемелі қозғалыс</title>
+<style>
+body{font-family:Arial,sans-serif;background:#eef3f8;margin:0;color:#17202a}
+.container{max-width:1100px;margin:25px auto;background:white;border-radius:18px;padding:28px;box-shadow:0 8px 30px #0001}
+h1{text-align:center;margin:0 0 8px;color:#183b56}
+.subtitle{text-align:center;color:#5d6d7e;margin-bottom:25px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px}
+.card{border:1px solid #dfe6ed;border-radius:14px;padding:20px;background:#fbfcfd}
+h2{margin-top:0;font-size:20px;color:#245b7a}
+label{display:block;margin:14px 0 6px;font-weight:bold}
+input[type=number],input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:1px solid #ccd6df;border-radius:8px;font-size:16px}
+input[type=range]{width:100%}
+button{border:0;border-radius:9px;padding:11px 17px;font-size:15px;font-weight:bold;cursor:pointer;margin:5px 4px 5px 0}
+.primary{background:#2878b5;color:white}.secondary{background:#e8eef3;color:#263746}.danger{background:#d9534f;color:white}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.stat div{background:#edf5fa;border-radius:10px;padding:12px}.stat b{display:block;font-size:20px;color:#17577d;margin-top:5px}
+.track{height:130px;background:linear-gradient(#fff,#f7f7f7);border:2px solid #cbd5df;border-radius:12px;position:relative;overflow:hidden;margin:18px 0}
+.track:after{content:"";position:absolute;left:0;right:0;bottom:28px;border-top:3px solid #687887}
+.car{position:absolute;bottom:29px;left:15px;width:72px;height:34px;background:#e67e22;border-radius:8px 14px 5px 5px;transition:left .08s linear}
+.car:before{content:"";position:absolute;width:24px;height:15px;right:10px;top:-10px;background:#5dade2;border-radius:5px 8px 0 0}
+.wheel{position:absolute;width:14px;height:14px;background:#273746;border-radius:50%;bottom:-7px}.w1{left:10px}.w2{right:10px}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #d5dde5;padding:9px;text-align:center}th{background:#eaf2f7}
+.note{background:#fff7df;padding:12px;border-left:4px solid #f0ad4e;border-radius:6px;margin-top:12px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>№1 Зертханалық жұмыс</h1>
+<div class="subtitle">Тақырыбы: «Теңүдемелі қозғалыс кезіндегі дененің үдеуін анықтау»</div><div class="card"><h2>Оқушы туралы мәлімет</h2><label>Аты-жөні</label><input id="student" type="text" placeholder="Аты-жөніңізді жазыңыз"><label>Сыныбы</label><input id="className" type="text" placeholder="Мысалы: 9 «А»"></div>
+
+<div class="grid">
+<div class="card">
+<h2>1. Симулятор</h2>
+<label>Бастапқы жылдамдық v₀ (м/с): <span id="v0v">0</span></label>
+<input id="v0" type="range" min="0" max="10" step="0.1" value="0" oninput="update()">
+
+<label>Үдеу a (м/с²): <span id="av">2</span></label>
+<input id="a" type="range" min="0.1" max="5" step="0.1" value="2" oninput="update()">
+
+<label>Бақылау уақыты t (с): <span id="tv">5</span></label>
+<input id="t" type="range" min="1" max="10" step="1" value="5" oninput="update()">
+
+<div class="track"><div id="motionInfo" style="position:absolute;top:10px;left:0;right:0;text-align:center;font-weight:bold">Қозғалысты бастау үшін батырманы басыңыз</div><div id="car" class="car"><span class="wheel w1"></span><span class="wheel w2"></span></div></div>
+<button class="primary" onclick="start()">▶ Қозғалысты бастау</button>
+<button class="secondary" onclick="resetSim()">↺ Қайта бастау</button>
+
+<div class="stat">
+<div>Соңғы жылдамдық<b id="vf">10.00 м/с</b></div>
+<div>Жүрген жол<b id="s">25.00 м</b></div>
+<div>Үдеу<b id="aout">2.00 м/с²</b></div>
+<div>Уақыт<b id="tout">5.00 с</b></div>
+</div>
+
+<div class="note"><b>Формулалар:</b><br>
+v = v₀ + at<br>
+s = v₀t + at²/2<br>
+a = (v − v₀)/t
+</div>
+</div>
+
+<div class="card">
+<h2>2. Өлшеу нәтижелері</h2>
+<p>Әртүрлі уақыт мәндерін таңдап, нәтижелерді кестеге енгізіңіз.</p>
+<button class="primary" onclick="addRow()">+ Нәтижені кестеге қосу</button>
+<button class="secondary" onclick="clearTable()">Кестені тазалау</button>
+<table id="tbl">
+<thead><tr><th>№</th><th>t, с</th><th>v, м/с</th><th>s, м</th><th>Есептелген a, м/с²</th></tr></thead>
+<tbody></tbody>
+</table>
+
+<h2 style="margin-top:25px">3. Қорытынды</h2>
+<textarea id="conclusion" rows="7" style="width:100%;box-sizing:border-box;border:1px solid #ccd6df;border-radius:8px;padding:10px;font-size:15px">Зертханалық жұмыста дененің теңүдемелі қозғалысы зерттелді. Уақыт пен жылдамдық мәндері бойынша үдеу анықталды. Өлшеу нәтижелері теориялық формуламен салыстырылды. Қозғалыс кезінде үдеу тұрақты екені байқалды.</textarea>
+</div>
+</div>
+</div>
+
+<script>
+let timer=null, current=0;
+function vals(){
+ const v0=+document.getElementById('v0').value;
+ const a=+document.getElementById('a').value;
+ const t=+document.getElementById('t').value;
+ return {v0,a,t};
+}
+function update(){
+ const {v0,a,t}=vals();
+ document.getElementById('v0v').textContent=v0.toFixed(1);
+ document.getElementById('av').textContent=a.toFixed(1);
+ document.getElementById('tv').textContent=t;
+ const v=v0+a*t, s=v0*t+.5*a*t*t;
+ document.getElementById('vf').textContent=v.toFixed(2)+' м/с';
+ document.getElementById('s').textContent=s.toFixed(2)+' м';
+ document.getElementById('aout').textContent=a.toFixed(2)+' м/с²';
+ document.getElementById('tout').textContent=t.toFixed(2)+' с';
+}
+function start(){
+ if(timer) clearInterval(timer);
+ const {v0,a,t}=vals(); current=0;
+ const car=document.getElementById('car');
+ timer=setInterval(()=>{
+   current+=0.03;
+   const x=Math.min(current,t);
+   const s=v0*x+.5*a*x*x;
+   document.getElementById("motionInfo").textContent=`t = ${x.toFixed(2)} с | v = ${(v0+a*x).toFixed(2)} м/с | s = ${s.toFixed(2)} м`;
+   car.style.left=Math.min(92,15+s/(v0*t+.5*a*t*t||1)*75)+'%';
+   if(current>=t){clearInterval(timer);timer=null;document.getElementById("motionInfo").textContent="Қозғалыс аяқталды";}
+ },50);
+}
+function resetSim(){
+ if(timer) clearInterval(timer); timer=null; current=0;
+ document.getElementById('car').style.left='15px'; document.getElementById('motionInfo').textContent='Қозғалысты бастау үшін батырманы басыңыз'; update();
+}
+function addRow(){
+ const {v0,a,t}=vals();
+ const tbody=document.querySelector('#tbl tbody');
+ const n=tbody.rows.length+1;
+ const tt=t;
+ const v=v0+a*tt, s=v0*tt+.5*a*tt*tt;
+ const calc=((v-v0)/tt);
+ const row=tbody.insertRow();
+ row.innerHTML=`<td>${n}</td><td>${tt.toFixed(2)}</td><td>${v.toFixed(2)}</td><td>${s.toFixed(2)}</td><td>${calc.toFixed(2)}</td>`;
+}
+function clearTable(){document.querySelector('#tbl tbody').innerHTML='';}
+update();
+</script>
+</body>
+</html>
